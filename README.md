@@ -13,11 +13,13 @@ cd CV_FinalTermProject_HeadFit3D
 .\02_Run_HeadFit.cmd
 ```
 
-`01_Setup.cmd`가 영상, 원본 녹화, 보정값, 확인용 복원 결과와 RAFT 모델을 내려받고 Python 패키지를 설치합니다. 첫 설치에는 인터넷 연결과 비공개 자료 저장소에 접근할 수 있는 GitHub 계정이 필요합니다. 초대를 수락한 뒤 Git Credential Manager 또는 `gh auth login`에서 해당 계정으로 로그인하세요.
+`01_Setup.cmd`가 영상, 원본 녹화, 보정값, 확인용 복원 결과와 RAFT 모델을 설치합니다. **GitHub 계정 없이 실행하려면** 전달받은 `HeadFit_Studio_Submission.zip` 또는 `HeadFit_Studio_제출용.zip`을 클론한 폴더의 `01_Setup.cmd` 옆에 두세요. 설치 스크립트가 로컬 ZIP을 찾아 사용합니다.
+
+로컬 ZIP이 없으면 비공개 릴리스에서 데이터를 내려받습니다. 이 경우 초대를 수락한 계정으로 Git Credential Manager 또는 `gh auth login`에서 로그인하세요. Python 패키지를 설치하는 첫 실행에는 인터넷 연결이 필요합니다.
 
 ## ZIP으로 실행
 
-[비공개 제출 자료 릴리스](https://github.com/entalopy/HeadFit-Studio-submission/releases/tag/v1.0.0)에서 `HeadFit_Studio_Submission.zip`을 받은 경우, 전체 압축을 풀고 동봉된 `01_Setup.cmd`와 `02_Run_HeadFit.cmd`를 실행하세요. ZIP의 `실행_안내.txt`에 예제 복원, AR 합성, CAD 내보내기 순서가 있습니다.
+공유받은 ZIP을 전체 압축 해제하고 동봉된 `01_Setup.cmd`와 `02_Run_HeadFit.cmd`를 실행하면 Git이나 GitHub 계정 없이 사용할 수 있습니다. ZIP의 `실행_안내.txt`에 예제 복원, AR 합성, CAD 내보내기 순서가 있습니다. [비공개 제출 자료 릴리스](https://github.com/entalopy/HeadFit-Studio-submission/releases/tag/v1.0.0)
 
 ZIP을 미리 내려받고 클론한 트리에서 사용하려면 `01_Setup.cmd --archive "C:\Downloads\HeadFit_Studio_Submission.zip"`을 실행하세요.
 

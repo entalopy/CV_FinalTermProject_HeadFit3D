@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent
 REPOSITORY = "entalopy/HeadFit-Studio-submission"
 TAG = "v1.0.0"
 ASSET = "HeadFit_Studio_Submission.zip"
+LOCAL_ARCHIVE_NAMES = (ASSET, "HeadFit_Studio_제출용.zip")
 RELEASE_URL = f"https://github.com/{REPOSITORY}/releases/tag/{TAG}"
 API = f"https://api.github.com/repos/{REPOSITORY}"
 SHA256 = "e85be573cde166779b863ad333b5d9ee6921d05f8139fdd884d6a1e9ba11802d"
@@ -105,6 +106,17 @@ def verify_archive(archive):
             raise ValueError("The ZIP SHA-256 did not match the recorded release hash.")
 
 
+def find_local_archive(explicit_path):
+    if explicit_path is not None:
+        return explicit_path.resolve(strict=True)
+    for folder in (ROOT.parent, ROOT):
+        for name in LOCAL_ARCHIVE_NAMES:
+            candidate = folder / name
+            if candidate.is_file():
+                return candidate
+    return None
+
+
 def destination_for(name):
     relative = PurePosixPath(name)
     if relative.is_absolute() or ".." in relative.parts:
@@ -144,16 +156,18 @@ def main():
     if not missing:
         print("HeadFit runtime data is ready.")
         return
-    if args.archive is None:
+    local_archive = find_local_archive(args.archive)
+    if local_archive is None:
         cache = ROOT / ".headfit-cache" / (ASSET + ".part")
         cache.parent.mkdir(parents=True, exist_ok=True)
         download_bundle(cache)
         archive = cache
     else:
-        archive = args.archive.resolve(strict=True)
+        archive = local_archive
+        print(f"Using local ZIP: {archive.name}", flush=True)
     verify_archive(archive)
     install(archive, missing)
-    if args.archive is None:
+    if local_archive is None:
         cache.unlink()
     print(f"Installed {len(missing)} files, including examples, videos and models.", flush=True)
 
