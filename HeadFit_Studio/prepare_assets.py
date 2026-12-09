@@ -1,77 +1,41 @@
-"""Install HeadFit runtime data from the private submission release."""
+"""Install HeadFit runtime data from the public submission release."""
 
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path, PurePosixPath
 import shutil
-import subprocess
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parent
-REPOSITORY = "entalopy/HeadFit-Studio-submission"
+REPOSITORY = "entalopy/CV_FinalTermProject_HeadFit3D"
 TAG = "v1.0.0"
 ASSET = "HeadFit_Studio_Submission.zip"
 LOCAL_ARCHIVE_NAMES = (ASSET, "HeadFit_Studio_제출용.zip")
 RELEASE_URL = f"https://github.com/{REPOSITORY}/releases/tag/{TAG}"
-API = f"https://api.github.com/repos/{REPOSITORY}"
+DOWNLOAD_URL = f"https://github.com/{REPOSITORY}/releases/download/{TAG}/{ASSET}"
 SHA256 = "e85be573cde166779b863ad333b5d9ee6921d05f8139fdd884d6a1e9ba11802d"
 SIZE = 1044389538
 
 
-def github_token():
-    if shutil.which("gh"):
-        result = subprocess.run(
-            ["gh", "auth", "token", "--hostname", "github.com"],
-            capture_output=True, text=True,
-        )
-        if result.returncode == 0 and result.stdout.strip():
-            return result.stdout.strip()
-    if shutil.which("git"):
-        result = subprocess.run(
-            ["git", "credential", "fill"],
-            input="protocol=https\nhost=github.com\n\n",
-            capture_output=True, text=True,
-        )
-        if result.returncode == 0:
-            for line in result.stdout.splitlines():
-                if line.startswith("password="):
-                    return line.split("=", 1)[1]
-    raise ValueError("GitHub login was not found. Sign in with Git Credential Manager or run gh auth login.")
-
-
-def github_request(url, token, accept, offset=0):
-    request = Request(url, headers={"User-Agent": "HeadFit-Studio-Setup", "Accept": accept})
+def github_request(offset=0):
+    request = Request(DOWNLOAD_URL, headers={"User-Agent": "HeadFit-Studio-Setup"})
     if offset:
         request.add_header("Range", f"bytes={offset}-")
-    # A redirect to GitHub's signed download URL does not need the credential.
-    request.add_unredirected_header("Authorization", f"Bearer {token}")
     return urlopen(request, timeout=60)
 
 
 def download_bundle(destination):
-    token = github_token()
     try:
-        with github_request(f"{API}/releases/tags/{TAG}", token, "application/vnd.github+json") as response:
-            release = json.load(response)
-        asset = next((item for item in release["assets"] if item["name"] == ASSET), None)
-        if asset is None or asset["size"] != SIZE or asset["digest"] != f"sha256:{SHA256}":
-            raise ValueError("The expected release asset was not found or has changed.")
-        url = urlsplit(asset["url"])
-        if url.scheme != "https" or url.netloc != "api.github.com" or not url.path.startswith(f"/repos/{REPOSITORY}/releases/assets/"):
-            raise ValueError("Invalid GitHub release asset URL.")
-
         offset = destination.stat().st_size if destination.exists() else 0
         if offset == SIZE:
             return
         if offset > SIZE:
             offset = 0
-        with github_request(url.geturl(), token, "application/octet-stream", offset) as response:
+        with github_request(offset) as response:
             if response.status == 206 and offset and response.headers.get("Content-Range", "").startswith(f"bytes {offset}-"):
                 mode = "ab"
             elif response.status == 200:
@@ -88,11 +52,6 @@ def download_bundle(destination):
                         print(f"  {offset / 1e6:.0f} / {SIZE / 1e6:.0f} MB", flush=True)
                         next_report = offset + 64 * 1024 * 1024
     except HTTPError as error:
-        if error.code in (401, 403, 404):
-            raise ValueError(
-                "The signed-in account needs access to the private HeadFit data repository. "
-                "Accept the invitation, check your GitHub login and retry, or pass a downloaded ZIP with --archive."
-            ) from None
         raise ValueError(f"GitHub download failed (HTTP {error.code}). Run Setup again to retry.") from None
     except URLError:
         raise ValueError("Could not connect to GitHub. Run Setup again to retry.") from None
