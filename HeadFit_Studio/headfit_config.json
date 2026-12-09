@@ -1,0 +1,18 @@
+{
+  "data_root": "HeadFit_Data",
+  "cad_project": "cad",
+  "depth_recorder": "runtime",
+  "ar_renderer": "runtime",
+  "raft_root": "raft_runtime",
+  "webcam_default": "stereo",
+  "examples": {
+    "depth": {
+      "path": "samples/d455/capture.db3",
+      "back": true
+    },
+    "webcam": {
+      "path": "samples/webcam",
+      "back": true
+    }
+  }
+}
